@@ -1,29 +1,54 @@
+/*
+ * Автор: Баженова Валерия Андреевна, группа бТИИ-261
+ * Курсовой проект: формирование архива событий инфраструктуры
+ * Вариант 14. API-шлюз (уровень 1, базовый)
+ *
+ * Этап 1: чтение сообщений из файла input.txt и разбор формата
+ * "час:минута node requests response".
+ */
+
+#define _CRT_SECURE_NO_WARNINGS
+
 #include <stdio.h>
-#include <stdlib.h>
 
-#define MAX_EVENTS 100
-#define ARCHIVE_INTERVAL_MIN 60
-#define ARCHIVE_FILE "archive.txt"
+#define LINE_SIZE 256      /* размер строки входного файла */
 
-typedef struct {
-    int h;
-    int m;
-    int node;
-    int requests;
-    int response;
-} Event;
+ /* запись о событии API-шлюза */
+struct Event {
+	int h;          /* час */
+	int m;          /* минута */
+	int node;       /* идентификатор узла */
+	int requests;   /* количество запросов */
+	int response;   /* количество ответов */
+};
 
-/* 1. Объявления (прототипы) функций */
-int parse_event(const char* line, Event* out);
-int elapsed_minutes(Event start, Event current);
-int should_archive(const Event @id4557802(*buffer), int count);
-int is_duplicate(const Event* a, const Event* b);
-int filter_duplicates(const Event* src, int src_count, Event* dst, int* removed_count);
-int write_archive(const char* filename, const Event* events, int count);
+int main(void)
+{
+	struct Event event;
+	FILE* pinput;
+	char line[LINE_SIZE];
+	int received = 0;
 
-/* 2. Главная функция */
-int main(void) {
-    return 0;
+	pinput = fopen("input.txt", "r");
+	if (pinput == NULL) {
+		printf("Не удалось открыть файл input.txt\n");
+		return 1;
+	}
+
+	while (fgets(line, LINE_SIZE, pinput) != NULL) {
+		if (sscanf(line, "%d:%d %d %d %d", &event.h, &event.m,
+			&event.node, &event.requests, &event.response) != 5) {
+			continue;
+		}
+		if (event.h < 0 || event.h > 23 || event.m < 0 || event.m > 59) {
+			continue;
+		}
+		received++;
+		printf("%02d:%02d %02d %d %d\n", event.h, event.m,
+			event.node, event.requests, event.response);
+	}
+
+	fclose(pinput);
+	printf("Получено событий: %d\n", received);
+	return 0;
 }
-
-/* 3. Определения функций */
