@@ -3,8 +3,9 @@
  * Курсовой проект: формирование архива событий инфраструктуры
  * Вариант 14. API-шлюз (уровень 1, базовый)
  *
- * Этап 3: удаление дубликатов перед записью периода в архив.
- * Записи периода пока выводятся на экран.
+ * Программа читает сообщения из файла input.txt, накапливает их
+ * в буфере и через 60 минут записывает период в файл archive.txt.
+ * Дубликаты удаляются до записи в архив.
  */
 
 #define _CRT_SECURE_NO_WARNINGS
@@ -27,13 +28,15 @@ struct Event {
 
 int event_time(struct Event event);
 int is_duplicate(struct Event event, struct Event events[], int count);
-int archive_period(struct Event buffer[], int count, int* pduplicates);
+int archive_period(FILE* pfile, struct Event buffer[], int count,
+	int* pduplicates);
 
 int main(void)
 {
 	struct Event buffer[MAX_EVENTS];
 	struct Event event;
 	FILE* pinput;
+	FILE* parchive;
 	char line[LINE_SIZE];
 	int count = 0;
 	int received = 0;
@@ -47,6 +50,13 @@ int main(void)
 	pinput = fopen("input.txt", "r");
 	if (pinput == NULL) {
 		printf("Не удалось открыть файл input.txt\n");
+		return 1;
+	}
+
+	parchive = fopen("archive.txt", "w");
+	if (parchive == NULL) {
+		printf("Не удалось создать файл archive.txt\n");
+		fclose(pinput);
 		return 1;
 	}
 
@@ -66,9 +76,9 @@ int main(void)
 				diff = diff + DAY_MINUTES;
 			}
 			if (diff >= ARCHIVE_TIME) {
-				unique = archive_period(buffer, count, &duplicates);
+				unique = archive_period(parchive, buffer, count, &duplicates);
 				periods++;
-				printf("\nПериод %d: событий %d, дубликатов %d, уникальных %d\n",
+				printf("Период %d: событий %d, дубликатов %d, в архив %d\n",
 					periods, count, duplicates, unique);
 				duplicates_total = duplicates_total + duplicates;
 				written_total = written_total + unique;
@@ -83,19 +93,19 @@ int main(void)
 	}
 
 	if (count > 0) {
-		unique = archive_period(buffer, count, &duplicates);
+		unique = archive_period(parchive, buffer, count, &duplicates);
 		periods++;
-		printf("\nПериод %d (остаток): событий %d, дубликатов %d, уникальных %d\n",
+		printf("Период %d (остаток): событий %d, дубликатов %d, в архив %d\n",
 			periods, count, duplicates, unique);
 		duplicates_total = duplicates_total + duplicates;
 		written_total = written_total + unique;
 	}
 
 	fclose(pinput);
+	fclose(parchive);
 	printf("\nПолучено событий: %d\n", received);
 	printf("Удалено дубликатов: %d\n", duplicates_total);
-	printf("Уникальных записей: %d\n", written_total);
-	printf("Периодов: %d\n", periods);
+	printf("Записано в архив: %d\n", written_total);
 	return 0;
 }
 
@@ -118,7 +128,8 @@ int is_duplicate(struct Event event, struct Event events[], int count)
 	return 0;
 }
 
-int archive_period(struct Event buffer[], int count, int* pduplicates)
+int archive_period(FILE* pfile, struct Event buffer[], int count,
+	int* pduplicates)
 {
 	struct Event unique[MAX_EVENTS];
 	int unique_count = 0;
@@ -135,7 +146,7 @@ int archive_period(struct Event buffer[], int count, int* pduplicates)
 	}
 
 	for (i = 0; i < unique_count; i++) {
-		printf("%02d:%02d %02d %d %d\n",
+		fprintf(pfile, "%02d:%02d %02d %d %d\n",
 			unique[i].h, unique[i].m, unique[i].node,
 			unique[i].requests, unique[i].response);
 	}
