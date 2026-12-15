@@ -80,7 +80,7 @@ API-шлюз принимает запросы клиентов и переда�
 
 ### Удаление дубликатов — `is_duplicate()` и `filter_duplicates()`
 
-![Блок-схема удаления дубликатов](docs/diagrams/duplicates.png)
+![Блок-схема удаления дубликатов](https://github.com/Lerik612/cursovoi-v14/blob/main/Block-s_1.jpg)
 
 ## Сборка и запуск
 
