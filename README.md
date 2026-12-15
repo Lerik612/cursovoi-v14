@@ -68,7 +68,7 @@ API-шлюз принимает запросы клиентов и переда�
 
 ### Общая блок-схема `main()`
 
-![Общая блок-схема main()](docs/diagrams/main.png)
+![Общая блок-схема main()](https://github.com/Lerik612/cursovoi-v14/blob/main/Block-s_2.jpg)
 
 ### Разбор сообщения — `parse_message()`
 
