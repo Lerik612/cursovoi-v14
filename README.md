@@ -72,7 +72,7 @@ API-шлюз принимает запросы клиентов и переда�
 
 ### Разбор сообщения — `parse_message()`
 
-![Блок-схема parse_message()](docs/diagrams/parse-message.png)
+![Блок-схема parse_message()](https://github.com/Lerik612/cursovoi-v14/blob/main/Block-s_3.jpg)
 
 ### Проверка регламента архивации — `should_archive()`
 
