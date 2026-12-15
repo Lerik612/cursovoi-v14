@@ -76,7 +76,7 @@ API-шлюз принимает запросы клиентов и переда�
 
 ### Проверка регламента архивации — `should_archive()`
 
-![Блок-схема should_archive()](docs/diagrams/archive-rule.png)
+![Блок-схема should_archive()](https://github.com/Lerik612/cursovoi-v14/blob/main/Block-s_4.jpg)
 
 ### Удаление дубликатов — `is_duplicate()` и `filter_duplicates()`
 
