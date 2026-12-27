@@ -66,19 +66,24 @@ API-шлюз принимает запросы клиентов и переда�
 
 ### Общая блок-схема `main()`
 
-![Общая блок-схема main()](https://github.com/Lerik612/cursovoi-v14/blob/main/Block-s_2.jpg)
+![Общая блок-схема main()](https://github.com/Lerik612/cursovoi-v14/blob/main/1_main.png)
 
-### Разбор сообщения — `parse_message()`
+### Блок-схема чтения
 
-![Блок-схема parse_message()](https://github.com/Lerik612/cursovoi-v14/blob/main/Block-s_3.jpg)
+![Блок-схема чтения](https://github.com/Lerik612/cursovoi-v14/blob/main/2_Чтение.png)
 
-### Проверка регламента архивации — `should_archive()`
+### Блок-схема 3_Буфер
 
-![Блок-схема should_archive()](https://github.com/Lerik612/cursovoi-v14/blob/main/Block-s_4.jpg)
+![Блок-схема should_archive()](https://github.com/Lerik612/cursovoi-v14/blob/main/3_Буфер.png)
 
-### Удаление дубликатов — `is_duplicate()` и `filter_duplicates()`
+### Блок-схема is_duplicate
 
-![Блок-схема удаления дубликатов](https://github.com/Lerik612/cursovoi-v14/blob/main/Block-s_1.jpg)
+![Блок-схема дубликатов](https://github.com/Lerik612/cursovoi-v14/blob/main/4_is_duplicate.png)
+
+### Блок-схема archive_period
+
+![Блок-схема archive_period](https://github.com/Lerik612/cursovoi-v14/blob/main/5_archive_period.png)
+
 
 ## Сборка и запуск
 
