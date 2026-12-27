@@ -11,6 +11,7 @@
 #define _CRT_SECURE_NO_WARNINGS
 
 #include <stdio.h>
+#include <locale.h>
 
 #define LINE_SIZE 256      /* размер строки входного файла */
 #define MAX_EVENTS 100     /* размер буфера событий */
@@ -28,11 +29,13 @@ struct Event {
 
 int event_time(struct Event event);
 int is_duplicate(struct Event event, struct Event events[], int count);
+/* Число записанных событий или -1 при ошибке записи. */
 int archive_period(FILE* pfile, struct Event buffer[], int count,
 	int* pduplicates);
 
 int main(void)
 {
+	setlocale(LC_ALL, ".UTF-8");
 	struct Event buffer[MAX_EVENTS];
 	struct Event event;
 	FILE* pinput;
@@ -46,6 +49,7 @@ int main(void)
 	int unique = 0;
 	int written_total = 0;
 	int diff;
+	int error = 0;
 
 	pinput = fopen("input.txt", "r");
 	if (pinput == NULL) {
@@ -75,8 +79,12 @@ int main(void)
 			if (diff < 0) {
 				diff = diff + DAY_MINUTES;
 			}
-			if (diff >= ARCHIVE_TIME) {
+			if (diff >= ARCHIVE_TIME || count >= MAX_EVENTS) {
 				unique = archive_period(parchive, buffer, count, &duplicates);
+				if (unique < 0) {
+					error = 1;
+					break;
+				}
 				periods++;
 				printf("Период %d: событий %d, дубликатов %d, в архив %d\n",
 					periods, count, duplicates, unique);
@@ -86,29 +94,42 @@ int main(void)
 			}
 		}
 
-		if (count < MAX_EVENTS) {
-			buffer[count] = event;
-			count++;
+		buffer[count] = event;
+		count++;
+	}
+
+	if (!error && count > 0) {
+		unique = archive_period(parchive, buffer, count, &duplicates);
+		if (unique < 0) {
+			error = 1;
+		}
+		else {
+			periods++;
+			printf("Период %d (остаток): событий %d, дубликатов %d, "
+				"в архив %d\n", periods, count, duplicates, unique);
+			duplicates_total += duplicates;
+			written_total += unique;
 		}
 	}
 
-	if (count > 0) {
-		unique = archive_period(parchive, buffer, count, &duplicates);
-		periods++;
-		printf("Период %d (остаток): событий %d, дубликатов %d, в архив %d\n",
-			periods, count, duplicates, unique);
-		duplicates_total = duplicates_total + duplicates;
-		written_total = written_total + unique;
+	if (error) {
+		printf("Ошибка записи в archive.txt\n");
 	}
-
 	fclose(pinput);
-	fclose(parchive);
+	if (fclose(parchive) != 0) {
+		printf("Ошибка закрытия archive.txt\n");
+		error = 1;
+	}
+	if (error) {
+		return 1;
+	}
 	printf("\nПолучено событий: %d\n", received);
 	printf("Удалено дубликатов: %d\n", duplicates_total);
 	printf("Записано в архив: %d\n", written_total);
 	return 0;
 }
 
+/* Время в минутах от начала суток. */
 int event_time(struct Event event)
 {
 	return event.h * 60 + event.m;
@@ -146,9 +167,11 @@ int archive_period(FILE* pfile, struct Event buffer[], int count,
 	}
 
 	for (i = 0; i < unique_count; i++) {
-		fprintf(pfile, "%02d:%02d %02d %d %d\n",
+		if (fprintf(pfile, "%02d:%02d %02d %d %d\n",
 			unique[i].h, unique[i].m, unique[i].node,
-			unique[i].requests, unique[i].response);
+			unique[i].requests, unique[i].response) < 0) {
+			return -1;
+		}
 	}
 	*pduplicates = duplicates;
 	return unique_count;
