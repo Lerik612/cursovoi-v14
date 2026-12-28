@@ -76,7 +76,7 @@
 
 ### Общая блок-схема `main()`
 
-![Общая блок-схема main()](https://github.com/Lerik612/cursovoi-v14/blob/main/1_main.png)
+![Общая блок-схема main()](https://github.com/Lerik612/cursovoi-v14/blob/main/1_блок-схема%20main.png)
 
 ### Блок-схема чтения
 
