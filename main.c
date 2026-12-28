@@ -4,7 +4,8 @@
  * Вариант 14. API-шлюз (уровень 1, базовый)
  *
  * Программа читает сообщения из файла input.txt, накапливает их
- * в буфере и через 60 минут записывает период в файл archive.txt.
+ * в буфере и записывает их в archive.txt через 60 минут,
+ * при заполнении буфера или в конце файла.
  * Дубликаты удаляются до записи в архив.
  */
 
@@ -12,30 +13,15 @@
 
 #include <stdio.h>
 #include <locale.h>
+#include "event.h"
+#include "file_io.h"
 
 #define LINE_SIZE 256      /* размер строки входного файла */
-#define MAX_EVENTS 100     /* размер буфера событий */
 #define ARCHIVE_TIME 60    /* регламент архивации, минут */
 #define DAY_MINUTES 1440   /* число минут в сутках */
 
- /* запись о событии API-шлюза */
-struct Event {
-	int h;          /* час */
-	int m;          /* минута */
-	int node;       /* идентификатор узла */
-	int requests;   /* количество запросов */
-	int response;   /* количество ответов */
-};
-
-int event_time(struct Event event);
-int is_duplicate(struct Event event, struct Event events[], int count);
-/* Число записанных событий или -1 при ошибке записи. */
-int archive_period(FILE* pfile, struct Event buffer[], int count,
-	int* pduplicates);
-
 int main(void)
 {
-	setlocale(LC_ALL, ".UTF-8");
 	struct Event buffer[MAX_EVENTS];
 	struct Event event;
 	FILE* pinput;
@@ -50,6 +36,8 @@ int main(void)
 	int written_total = 0;
 	int diff;
 	int error = 0;
+
+	setlocale(LC_ALL, ".UTF-8");
 
 	pinput = fopen("input.txt", "r");
 	if (pinput == NULL) {
@@ -127,52 +115,4 @@ int main(void)
 	printf("Удалено дубликатов: %d\n", duplicates_total);
 	printf("Записано в архив: %d\n", written_total);
 	return 0;
-}
-
-/* Время в минутах от начала суток. */
-int event_time(struct Event event)
-{
-	return event.h * 60 + event.m;
-}
-
-int is_duplicate(struct Event event, struct Event events[], int count)
-{
-	int i;
-
-	for (i = 0; i < count; i++) {
-		if (events[i].node == event.node &&
-			events[i].requests == event.requests &&
-			events[i].response == event.response) {
-			return 1;
-		}
-	}
-	return 0;
-}
-
-int archive_period(FILE* pfile, struct Event buffer[], int count,
-	int* pduplicates)
-{
-	struct Event unique[MAX_EVENTS];
-	int unique_count = 0;
-	int duplicates = 0;
-	int i;
-
-	for (i = 0; i < count; i++) {
-		if (is_duplicate(buffer[i], unique, unique_count)) {
-			duplicates++;
-			continue;
-		}
-		unique[unique_count] = buffer[i];
-		unique_count++;
-	}
-
-	for (i = 0; i < unique_count; i++) {
-		if (fprintf(pfile, "%02d:%02d %02d %d %d\n",
-			unique[i].h, unique[i].m, unique[i].node,
-			unique[i].requests, unique[i].response) < 0) {
-			return -1;
-		}
-	}
-	*pduplicates = duplicates;
-	return unique_count;
 }
